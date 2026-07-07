@@ -15,7 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // 1. Infrastructure Services
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseInMemoryDatabase("ProjetoOffDb"));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 builder.Services.AddScoped<ISecurityService, SecurityService>();
 
@@ -55,6 +55,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.EnsureCreated();
+}
 
 // 5. Middleware Pipeline
 if (app.Environment.IsDevelopment())
