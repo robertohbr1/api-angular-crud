@@ -14,8 +14,10 @@ using ProjetoOff.Api.Features.Cnaes;
 var builder = WebApplication.CreateBuilder(args);
 
 // 1. Infrastructure Services
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=projetooff.db";
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseInMemoryDatabase("ProjetoOffDb"));
+    options.UseSqlite(connectionString));
 
 builder.Services.AddScoped<ISecurityService, SecurityService>();
 
@@ -55,6 +57,49 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    dbContext.Database.EnsureCreated();
+
+    if (!dbContext.Ufs.Any())
+    {
+        dbContext.Ufs.AddRange(
+            new Uf { Id = "RS", Nome = "Rio Grande do Sul" },
+            new Uf { Id = "SC", Nome = "Santa Catarina" },
+            new Uf { Id = "PR", Nome = "Paraná" },
+            new Uf { Id = "SP", Nome = "São Paulo" },
+            new Uf { Id = "RJ", Nome = "Rio de Janeiro" },
+            new Uf { Id = "MG", Nome = "Minas Gerais" },
+            new Uf { Id = "ES", Nome = "Espírito Santo" },
+            new Uf { Id = "BA", Nome = "Bahia" },
+            new Uf { Id = "PE", Nome = "Pernambuco" },
+            new Uf { Id = "CE", Nome = "Ceará" }
+        );
+    }
+
+    if (!dbContext.Cnaes.Any())
+    {
+        dbContext.Cnaes.AddRange(
+            new Cnae { Id = "4711302", Nome = "Comércio varejista de alimentos em geral" },
+            new Cnae { Id = "4721102", Nome = "Padaria e confeitaria com predominância de revenda de alimentos" },
+            new Cnae { Id = "4722901", Nome = "Comércio varejista de carnes e alimentos derivados" },
+            new Cnae { Id = "4723700", Nome = "Comércio varejista de bebidas e alimentos" },
+            new Cnae { Id = "4724500", Nome = "Comércio varejista de hortifrutigranjeiros e alimentos frescos" },
+            new Cnae { Id = "4729699", Nome = "Comércio varejista especializado de alimentos não especificados anteriormente" },
+            new Cnae { Id = "5611201", Nome = "Restaurantes e similares com preparo de alimentos" },
+            new Cnae { Id = "5620101", Nome = "Fornecimento de alimentos preparados preponderantemente para empresas" },
+            new Cnae { Id = "5620102", Nome = "Serviços de alimentação para eventos e recepções" },
+            new Cnae { Id = "1099699", Nome = "Fabricação de outros produtos alimentícios" }
+        );
+    }
+
+        if (dbContext.ChangeTracker.HasChanges())
+    {
+        dbContext.SaveChanges();
+    }
+}
 
 // 5. Middleware Pipeline
 if (app.Environment.IsDevelopment())
