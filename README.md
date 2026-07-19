@@ -40,13 +40,23 @@ ProjetoOff.Api/
 ### Pré-requisitos
 *   [.NET SDK 10.0+](https://dotnet.microsoft.com/download) instalado.
 
+### Regra de documentação de caminhos
+Para evitar expor dados locais, nunca documente caminhos com o código/nome do usuário atual.
+Use sempre placeholder de usuário ativo, por exemplo:
+*   `C:\Users\<usuario_ativo>\Source\...`
+*   `$env:USERPROFILE\Source\...`
+
 ### Passos
-1.  Abra o terminal na pasta raiz do projeto (`c:\Projetos\ProjetoOff\api`).
+1.  Abra o terminal na pasta raiz do projeto (`C:\Users\<usuario_ativo>\Source\testes\api-angular-crud`).
 2.  Restaure as dependências e compile o projeto (opcional, o `run` faz isso automaticamente):
     ```bash
     dotnet build
     ```
-3.  Execute o projeto:
+3.  Execute o projeto com o script PowerShell da raiz:
+    ```powershell
+    .\Exec.ps1
+    ```
+    Ou execute diretamente com o `dotnet`:
     ```bash
     dotnet run --project ProjetoOff.Api
     ```
